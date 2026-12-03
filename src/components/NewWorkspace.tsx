@@ -28,9 +28,6 @@ import { keyedIn, movedIn } from "../lib/pointer";
 // ワークスペースを作る一覧（札の並びの末尾の ＋・⌘T）。作る入口はここだけ。
 // ⌘⇧P と同じ枠で真ん中に出す。打った字でセッションを絞り込み、上下と Enter で選ぶ。
 
-// 並べるセッションの数（打つ前）。打てば全部から探す。
-const SESSIONS_SHOWN = 12;
-
 type Row =
   | { kind: "make"; id: string; icon: string; label: string; note: string; run: () => void }
   | { kind: "session"; id: string; s: ClaudeSession; ws: Workspace | undefined };
@@ -128,7 +125,6 @@ export function NewWorkspace() {
     const hit = (t: string) => q === "" || t.toLowerCase().includes(q);
     const found = sessions
       .filter(({ s }) => hit(s.name || s.sessionId))
-      .slice(0, q ? undefined : SESSIONS_SHOWN)
       .map(({ s, ws }): Row => ({ kind: "session", id: s.sessionId, s, ws }));
     return [...makes.filter((m) => m.kind === "make" && hit(m.label)), ...found];
   })();
