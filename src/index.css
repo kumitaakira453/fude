@@ -871,7 +871,10 @@ body {
 /* 入れ子の並び以外の子（画像・コード・表・引用・続きの段落）も同じ幅だけ
    下げる。並びは中の項目に字下げを持たせるので padding、塊は枠ごと下げたい
    ので margin で持つ。 */
-.mg-prose:not(.mg-pm) li.task-list-item > :not(.mg-task-line, ul, ol) {
+/* 編集面の構造（.mg-task-check と .mg-task-body を li の直下に置く）は横に並べる
+   側で持つので、ここからは外す。書き出しでは .mg-pm が外れて :not(.mg-pm) に
+   当たるため、外さないとチェックと中身が下がる。 */
+.mg-prose:not(.mg-pm) li.task-list-item > :not(.mg-task-line, .mg-task-check, .mg-task-body, ul, ol) {
   margin-left: calc(20px + 0.35em);
 }
 /* 印の形。行に下線や取り消し線が掛かっても、絵は字ではないので線が乗らない。 */
@@ -901,7 +904,7 @@ button.mg-task-check:hover {
    外、編集面は .mg-task-body の中の並び）。子は子で済み・未済を持つので、
    親に引きずられると読み違える。 */
 .mg-prose li.task-list-item[data-done] > .mg-task-line,
-.mg-pm li.task-list-item[data-done] > .mg-task-body > :not(ul, ol) {
+.mg-prose li.task-list-item[data-done] > .mg-task-body > :not(ul, ol) {
   color: var(--mg-muted);
   text-decoration: line-through;
   text-decoration-thickness: from-font;
@@ -7205,14 +7208,17 @@ body.mg-carrying {
   font-size: 0.9em;
 }
 /* 詰まった箇条書きの項目。読むときは項目の中が段落にならないので、
-   編集面でも段落の余白を落として同じ間隔にする。 */
-.mg-pm [data-tight="true"] > li > p,
-.mg-pm [data-tight="true"] > li > .mg-task-body > p {
+   編集面でも段落の余白を落として同じ間隔にする。data-tight は編集面にしか
+   付かないので、.mg-pm では絞らない（HTML の書き出しは .mg-pm を外して写す）。 */
+.mg-prose [data-tight="true"] > li > p,
+.mg-prose [data-tight="true"] > li > .mg-task-body > p {
   margin-block: 0;
 }
 /* タスクの項目。チェックと中身を横に並べる。並べると list-item でなくなり、
-   点は出なくなる（読むときも、チェックの行に点は出ない）。 */
-.mg-pm li.task-list-item {
+   点は出なくなる（読むときも、チェックの行に点は出ない）。
+   .mg-pm ではなく構造（.mg-task-body を直下に持つ）で当てる。HTML の書き出しは
+   編集面を .mg-pm を外して写すので、.mg-pm で絞るとチェックと中身が縦に割れる。 */
+.mg-prose li.task-list-item:has(> .mg-task-body) {
   display: flex;
   /* 文字の足元で揃える。上端で揃えると、中身の方が背が高いぶんチェックだけ
      上に浮いて見える。 */
@@ -7220,11 +7226,11 @@ body.mg-carrying {
 }
 /* 読むときは vertical-align: -0.28em でチェックを文字に合わせている。flex では
    vertical-align が効かないので、同じ分だけ下げて位置を揃える。 */
-.mg-pm li.task-list-item > .mg-task-check {
+.mg-prose li.task-list-item > .mg-task-check {
   position: relative;
   top: 0.28em;
 }
-.mg-pm .mg-task-body {
+.mg-prose .mg-task-body {
   flex: 1;
   min-width: 0;
 }
